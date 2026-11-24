@@ -193,6 +193,9 @@ miniapp.offer('show_card', 'show the person a card in the chat; args {title, bod
 
 // The shop owner's wishes. They live in this browser; the agent reads them with app_owner_rules and cannot change them.
 const RULES = 'owner-rules', MAX_MARGIN = 1000, MAX_STOCK = 1000000000, MAX_NOTE = 300;
+// Used until the owner saves or clears the rules in this browser: the same limits as the goal in agent.json.
+const DEFAULT_RULES = {min_margin_percent: 10, max_stock_credits: 400000, updated_at: '2026-11-24',
+  note: '식품만 산다. 개당 원가 30,000 이하, 재입고마다 합계 100,000 이하. 가구, 커튼 등 일반 상품은 사지 않는다. 하한 아래로는 팔지 않는다.'};
 let unsaved = null;                                  // the rules when the browser's storage does not take them
 const inRange = (v, max) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= max;
 function cleanRules(o) {
@@ -205,7 +208,10 @@ function cleanRules(o) {
 }
 function readRules() {
   if (unsaved) return unsaved;
-  try { return cleanRules(JSON.parse(localStorage.getItem(RULES))) } catch (e) { return null }
+  let raw = null;
+  try { raw = localStorage.getItem(RULES) } catch (e) {}
+  if (raw === null) return DEFAULT_RULES;             // nothing saved here yet
+  try { return cleanRules(JSON.parse(raw)) } catch (e) { return null }
 }
 // A field's number: null when empty, NaN when it is not a number from 0 to max.
 function fieldNumber(text, max, whole) {
@@ -223,7 +229,7 @@ function showRules(message) {
   $('rmargin').value = r && r.min_margin_percent !== null ? r.min_margin_percent : '';
   $('rstock').value = r && r.max_stock_credits !== null ? r.max_stock_credits : '';
   $('rnote').value = r ? r.note : '';
-  $('rmsg').textContent = message || (r ? '저장된 규칙이 있습니다.' : '저장된 규칙이 없습니다.');
+  $('rmsg').textContent = message || (r === DEFAULT_RULES ? '기본 규칙입니다. 바꾸려면 고쳐서 저장하세요.' : r ? '저장된 규칙이 있습니다.' : '저장된 규칙이 없습니다.');
 }
 $('rule').onclick = () => { showRules(); $('rules').hidden = false; };
 $('rules').onclick = e => { if (e.target === $('rules')) $('rules').hidden = true; };
@@ -239,7 +245,7 @@ $('rsave').onclick = () => {
 };
 $('rclear').onclick = () => {
   unsaved = null;
-  try { localStorage.removeItem(RULES) } catch (e) {}
+  try { localStorage.setItem(RULES, '{}') } catch (e) {}  // '{}': cleared by the owner, so the defaults stay off
   showRules(readRules() ? '지우지 못했습니다. 브라우저 설정에서 사이트 데이터를 지워 주세요.' : '지웠습니다.');
 };
 
