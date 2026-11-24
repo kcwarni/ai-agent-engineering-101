@@ -11,7 +11,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<title>Mini App</title>
+<title>가게 에이전트</title>
 <style>
 /* Tokens follow the Ouroboros console (github.com/Q00/ouroboros): neutral grays only, color only for status and focus. */
 :root{--font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,Roboto,sans-serif;
@@ -114,6 +114,12 @@ textarea::placeholder{color:var(--text-mute)}
 .list div+div{border-top:1px solid var(--line)}
 .list small{display:block;color:var(--text-mute);font-size:12px;margin-top:2px}
 .none{color:var(--text-mute);font-size:13px;padding:2px 0}
+.field{display:block;margin-bottom:12px;font-size:13px;color:var(--text-mute)}
+.field input,.field textarea{display:block;width:100%;margin-top:4px;padding:9px 12px;border:1px solid var(--line-strong);border-radius:10px;
+  background:var(--card);color:var(--text);font:inherit;font-size:16px;outline:0}
+.field input:focus,.field textarea:focus{border-color:var(--text)}
+.hint{color:var(--text-mute);font-size:12px;margin:0 0 12px}
+.rmsg{min-height:20px;margin:10px 0 0;font-size:13px;color:var(--text-soft);overflow-wrap:anywhere}
 .credit{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);color:var(--text-mute);font-size:12px;text-align:center}
 .credit a{color:var(--text-soft);text-decoration:none;font-weight:600}
 @keyframes up{from{transform:translateY(32px);opacity:0}}
@@ -126,6 +132,7 @@ textarea::placeholder{color:var(--text-mute)}
   <header>
     <div class="avatar" id="av">A</div>
     <div class="who"><b id="nm">Agent</b><div class="status" id="st"><span class="dot"></span><span id="stt">연결하는 중</span></div></div>
+    <button class="btn" id="rule" type="button">규칙</button>
     <button class="btn" id="act" type="button">활동</button>
   </header>
   <div id="scroll"><div id="log"></div></div>
@@ -138,6 +145,17 @@ textarea::placeholder{color:var(--text-mute)}
     </form>
   </footer>
 </div>
+<div class="shade" id="rules" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rtitle">
+  <div class="grip"></div>
+  <h3 id="rtitle">가게 주인 규칙</h3>
+  <p class="sub">에이전트가 읽기만 합니다. 이 브라우저에 저장됩니다.</p>
+  <label class="field">최소 이익률(%)<input id="rmargin" inputmode="decimal" autocomplete="off" maxlength="12" placeholder="예: 10"></label>
+  <label class="field">재고에 쓸 최대 크레딧<input id="rstock" inputmode="numeric" autocomplete="off" maxlength="16" placeholder="예: 1000000"></label>
+  <label class="field">메모<textarea id="rnote" rows="3" maxlength="300" autocomplete="off"></textarea></label>
+  <p class="hint">비밀번호, 키, 접속 코드는 적지 마세요.</p>
+  <div class="actions"><button type="button" id="rclear">지우기</button><button type="button" class="yes" id="rsave">저장</button></div>
+  <p class="rmsg" id="rmsg" role="status"></p>
+</div></div>
 <div class="shade" id="consent" hidden><div class="sheet" role="dialog" aria-modal="true">
   <div class="grip"></div>
   <h3>에이전트가 허락을 구합니다</h3>
@@ -172,6 +190,58 @@ const handled = new Set();
 miniapp.offer('show_card', 'show the person a card in the chat; args {title, body}', a => {
   cards.push({who: 'card', title: a.title || '', text: a.body || '', ts: Date.now() / 1000}); draw(); return 'shown';
 });
+
+// The shop owner's wishes. They live in this browser; the agent reads them with app_owner_rules and cannot change them.
+const RULES = 'owner-rules', MAX_MARGIN = 1000, MAX_STOCK = 1000000000, MAX_NOTE = 300;
+let unsaved = null;                                  // the rules when the browser's storage does not take them
+const inRange = (v, max) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= max;
+function cleanRules(o) {
+  if (!o || typeof o !== 'object') return null;
+  const r = {min_margin_percent: inRange(o.min_margin_percent, MAX_MARGIN) ? o.min_margin_percent : null,
+             max_stock_credits: inRange(o.max_stock_credits, MAX_STOCK) ? Math.floor(o.max_stock_credits) : null,
+             note: typeof o.note === 'string' ? o.note.slice(0, MAX_NOTE) : '',
+             updated_at: typeof o.updated_at === 'string' ? o.updated_at.slice(0, 40) : ''};
+  return r.min_margin_percent === null && r.max_stock_credits === null && !r.note ? null : r;
+}
+function readRules() {
+  if (unsaved) return unsaved;
+  try { return cleanRules(JSON.parse(localStorage.getItem(RULES))) } catch (e) { return null }
+}
+// A field's number: null when empty, NaN when it is not a number from 0 to max.
+function fieldNumber(text, max, whole) {
+  const s = text.trim().replace(/,/g, '');
+  if (!s) return null;
+  if (!(whole ? /^\d+$/ : /^\d+(\.\d+)?$/).test(s)) return NaN;
+  return inRange(Number(s), max) ? Number(s) : NaN;
+}
+miniapp.offer('owner_rules', "the shop owner's current wishes, read only (you cannot change them); no args. Returns {min_margin_percent, " +
+  'max_stock_credits, note, updated_at}, where null means no wish for that number, or {set: false} when nothing is saved',
+  () => readRules() || {set: false});
+
+function showRules(message) {
+  const r = readRules();
+  $('rmargin').value = r && r.min_margin_percent !== null ? r.min_margin_percent : '';
+  $('rstock').value = r && r.max_stock_credits !== null ? r.max_stock_credits : '';
+  $('rnote').value = r ? r.note : '';
+  $('rmsg').textContent = message || (r ? '저장된 규칙이 있습니다.' : '저장된 규칙이 없습니다.');
+}
+$('rule').onclick = () => { showRules(); $('rules').hidden = false; };
+$('rules').onclick = e => { if (e.target === $('rules')) $('rules').hidden = true; };
+$('rsave').onclick = () => {
+  const margin = fieldNumber($('rmargin').value, MAX_MARGIN, false), stock = fieldNumber($('rstock').value, MAX_STOCK, true);
+  if (Number.isNaN(margin)) { $('rmsg').textContent = '최소 이익률은 0부터 ' + MAX_MARGIN + ' 사이의 숫자로 적어 주세요.'; return; }
+  if (Number.isNaN(stock)) { $('rmsg').textContent = '최대 크레딧은 0부터 ' + MAX_STOCK.toLocaleString('ko-KR') + ' 사이의 정수로 적어 주세요.'; return; }
+  const r = cleanRules({min_margin_percent: margin, max_stock_credits: stock, note: $('rnote').value.trim(),
+                        updated_at: new Date().toISOString()});
+  if (!r) { $('rmsg').textContent = '저장할 내용이 없습니다. 지우려면 지우기를 누르세요.'; return; }
+  try { localStorage.setItem(RULES, JSON.stringify(r)); unsaved = null; showRules('저장했습니다.'); }
+  catch (e) { unsaved = r; showRules('이 브라우저에 저장할 수 없어, 이 화면이 열려 있는 동안만 씁니다.'); }
+};
+$('rclear').onclick = () => {
+  unsaved = null;
+  try { localStorage.removeItem(RULES) } catch (e) {}
+  showRules(readRules() ? '지우지 못했습니다. 브라우저 설정에서 사이트 데이터를 지워 주세요.' : '지웠습니다.');
+};
 
 function draw() {
   const firsts = view.chat.filter(m => m.first);
