@@ -1,11 +1,11 @@
 {
  "tool": "market_brief",
- "version": 1,
- "forged_at": 1795519593,
+ "version": 2,
+ "forged_at": 1795536591,
  "kit": "v5.1",
  "sha256": {
-  "permission.yml": "325ceef44b112fc48f301f7b90bbf002fba24085aca9b548572fea99ca570d2f",
-  "logic.py": "83920ccced7ca78828f7ccab9bb29312cf03090c4655ad94349eed9ec91941de",
-  "test.py": "b80326fc7ec5d6c3982909fe1f6172bd0b0090e38e6ab58df4a8e359822d0054"
+  "permission.yml": "6080ce1d6b39ceb58288325e429094aa2d7fb84d2af42eebb8467a7e3cb79a55",
+  "logic.py": "6cdb136b30c0db1d16eacd65c875d534670271493ebf6fc2dd44593680bf31f2",
+  "test.py": "da4abfd550a1c37d087595e3bf3e92c88955f771063e0f5bdc7261d782075902"
  }
 }
