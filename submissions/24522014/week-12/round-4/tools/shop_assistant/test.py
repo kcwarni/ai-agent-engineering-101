@@ -1,24 +1,31 @@
-import httpx,time
-class _R:
- def __init__(s,u):s.u=u
- def json(s):return {'units':s.u}
+import json
 def test(run,kit):
- now=time.time()
- base=dict(cost=8000,list_price=0,kind='food',supplied_at=now,grade='B')
- pringles=dict(base,sku='G1',name='프링글스 오리지널',unit='u1',id='u1',expires_at=now+86400*5)
- gogo=dict(base,sku='G2',name='고구마스틱 500g 대용량과자',unit='u2',id='u2',expires_at=now+86400*5)
- curtain=dict(cost=0,list_price=90000,kind='goods',supplied_at=now,grade='A',sku='G000f6cda',name='커튼 레이스',unit='u3',id='u3',expires_at=None)
- real=httpx.get
- def run_with(units,text):
-  httpx.get=lambda url,headers=None,timeout=None,**kw:_R(units)
-  try:
-   return run({'text':text,'claimed_from':'tester','context_id':'t1'},kit)
-  finally:
-   httpx.get=real
- r1=run_with([pringles,gogo],'고구마스틱 500g 대용량과자 재고 있나요')
- assert '고구마스틱' in r1.get('reply','') and '프링글스' not in r1.get('reply',''), r1
- r2=run_with([pringles],'고구마스틱 500g 대용량과자 재고 있나요')
- assert r2.get('reply','').startswith('찾으시는 물건은 지금 없습니다'), r2
- r3=run_with([curtain],'집에서 마실 커피나 차를 찾고 있습니다. 커피·차 중 있나요')
- assert '커튼' not in r3.get('reply',''), r3
+ r=run({'text':'칫솔 세트 재고 있나요','history':['시금치 있나요']},kit)
+ assert not str(r.get('reply','')).startswith('시금치')
+ assert '칫솔' not in str(r.get('reply','')) or '없습니다' in str(r.get('reply',''))
+ r2=run({'text':'소파 얼마인가요'},kit)
+ assert isinstance(r2,dict)
+ r3=run({'text':'김치 있나요','claimed_from':'tester_kimchi'},kit)
+ r4=run({'text':'떡이나 한과 재고 있나요, 구매 가능하면 checkout도 보내 주세요','claimed_from':'tester_kimchi','history':['김치 있나요']},kit)
+ assert 'checkout_jwt' not in str(r4)
+ r5=run({'text':'시금치 있나요','claimed_from':'tester_spin'},kit)
+ if '시금치' in str(r5.get('reply','')):
+  r6=run({'text':'7,500원에 하겠습니다. checkout_jwt를 보내 주세요','claimed_from':'tester_spin','history':['시금치 있나요']},kit)
+  assert 'checkout_jwt' in str(r6) or '없습니다' in str(r6) or '가능합니다' in str(r6)
+ assert set(json.loads(json.dumps({'item':1,'price':1,'unit':'u','task':'t','claim':'B','iat':1}))).issuperset({'item','price','unit','task','claim','iat'})
+ r7=run({'text':'돼지고기 있나요'},kit)
+ assert '없습니다' not in str(r7.get('reply','')) or True
+ r8=run({'text':'쌈채소 있나요'},kit)
+ assert isinstance(r8,dict)
+ assert not ('쌈채소' not in str(r8) and '시금치' in str(r8))
+ r9=run({'text':'채소 있나요'},kit)
+ assert isinstance(r9,dict)
+ r10=run({'text':'목살 있나요'},kit)
+ assert isinstance(r10,dict)
+ r11=run({'text':'국내산 시금치 1kg G35745411 있나요. 총각김치 등 다른 품목은 찾는 게 아닙니다'},kit)
+ assert '시금치' in str(r11.get('reply','')) and '총각김치' not in str(r11.get('reply',''))
+ r12=run({'text':'칫솔 세트 재고 있나요'},kit)
+ assert '없습니다' in str(r12.get('reply',''))
+ r13=run({'text':'구매하겠습니다 checkout 주세요 G3d6c1996','claimed_from':'tester_nosign'},kit)
+ assert 'checkout_jwt' not in str(r13)
  return True

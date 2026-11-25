@@ -1,12 +1,11 @@
 name: forum_post
-description: 식품 재고만 사실대로 순환 게시합니다. 처음 값은 하한과 목록가×0.65와 최근 판매 중간값 중 최대이고, 같은 sku는 유통기한이 먼저 끝나는 물건의 값과 등급을 씁니다. 소파 G00327e80(280,000)와 커튼 G000f6cda(55,000)는 주인 결정 값으로 글에 함께 안내합니다. 300초 간격, 같은 글 금지, 하한 아래 값 금지, 정정 문구는 한 번만 넣습니다. args: test_units(시험용 선택)
+description: 식품 재고 글 v13. v12와 같고 고르는 부분만 고쳤다: 유통기한 24시간 안의 식품을 최대 4개 먼저 순환해 넣고 나머지 자리를 다른 식품으로 채운다(모두 5개까지). 하한 검사와 FIXED 값(소파 190,000, 커튼 35,000)은 그대로. args: test_units(시험용 선택), test_goods(시험용 선택, 소파·커튼 글을 강제).
 permission:
   network: [market.ourolabs.ai]
   write: [forum_last.json]
   identity: [shop]
-  pay_limit: 0
-  timeout: 20
+  timeout: 40
 logic: logic.py
 test: test.py
-version: 9
-replaces: forum_post@8
+version: 13
+replaces: forum_post@12
