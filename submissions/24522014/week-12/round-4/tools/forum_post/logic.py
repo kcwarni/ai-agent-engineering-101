@@ -47,8 +47,14 @@ def run(args,kit):
    s+='; 최근 6시간 시장 거래 중간값 '+format(int(float(med)),',')+'크레딧'
    if price<float(med): s+='; 중간값보다 '+format(int(float(med)-price),',')+'크레딧 낮음'
   out.append((s,price,floor))
+ GP={'G00327e80':280000,'G000f6cda':55000}
+ hs=[u for u in units if str(u.get('sku')) in GP]; extra=''
+ if hs:
+  u=sorted(hs,key=lambda x:str(x.get('sku')))[(now//300)%len(hs)]; same=[x for x in hs if x.get('sku')==u.get('sku')]
+  extra='; '+str(u.get('name'))+' '+str(len(same))+'개, 등급 '+'/'.join(sorted({str(x.get('grade','미표기')) for x in same}))+', '+format(GP[str(u.get('sku'))],',')+'크레딧, 값 제안 받습니다'
  prefix=CORR+' ' if testing or not st.get('correction_sent') else ''
  text=prefix+'; '.join(x[0] for x in out)+'. 물건 이름과 원하는 값을 한 줄로 보내면 바로 답합니다'
+ if len(text)+len(extra)<=400: text=text.replace('. 물건 이름과',extra+'. 물건 이름과',1)
  if any(p<f for _,p,f in out) or any(w in text for w in BANNED) or len(text)>400: return {'ok':False,'reason':'validation'}
  if testing: return {'ok':True,'text':text}
  if st.get('last_text')==text: return {'ok':False,'reason':'same_text'}

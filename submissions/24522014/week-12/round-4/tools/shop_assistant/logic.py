@@ -15,6 +15,7 @@ def save_res(d):
   with open(RES,'w',encoding='utf-8') as f:json.dump(d,f,ensure_ascii=False)
  except Exception:pass
 WORDS=['계란','달걀','유정란','총각김치','김치','시금치','부추','쌀','햅쌀','생수','우유','사과','쌈채소','상추','채소','야채','프링글스','과자','스파게티','파스타','라면','두부','단팥빵','빵','콩나물','나물','가자미','고등어','커튼','소파','몽베스트']
+GP={'G00327e80':(150000,280000),'G000f6cda':(30000,55000)}
 def words_in(s):
  return [w for w in WORDS if w in s]
 def name_key(w):
@@ -25,7 +26,7 @@ def pr(x):
  g=x.get('kind')=='goods' or (x.get('kind') is None and x.get('expires_at') is None)
  if g and m>0:
   lp=int(m)
-  return -(-lp*60//100) if lp>=1000000 else -(-lp*62//100)
+  return GP[str(x.get('sku'))][1] if str(x.get('sku')) in GP else (-(-lp*60//100) if lp>=1000000 else -(-lp*62//100))
  f=math.ceil((c*1.10+210)/.99)
  try:
   with open('sales_prices.json',encoding='utf-8') as fh:s=float(json.load(fh).get(str(x.get('sku')),0) or 0)
@@ -33,7 +34,13 @@ def pr(x):
  return max(f,math.ceil(m*.65) if m else 0,math.ceil(s))
 def run(a,k):
  t=a.get('text','').strip();q=t+' '+' '.join(map(str,a.get('history',[])))
- if any(x in t for x in ('환불','고장','항의','불만','보증','이체','입금','송금','트랜잭션','해시','미정산','정산','못 받','돈을 냈')):return {'defer':True}
+ hard=any(x in t for x in ('환불','고장','항의','불만','이체','입금','송금','트랜잭션','해시','미정산','정산 안','정산이 안','못 받','돈을 냈'))
+ soft=any(x in t for x in ('보증','정산')) and not any(x in t for x in ('재고','가격','얼마','checkout','체크아웃','결제서','있나요'))
+ if hard or soft:
+  try:
+   with open('demand_log.json','a',encoding='utf-8') as f:f.write(json.dumps({'time':int(time.time()),'text':t,'sku':'defer'},ensure_ascii=False)+'\n')
+  except:pass
+  return {'defer':True}
  try:us=httpx.get(k.market+'/api/inventory',headers={'authorization':'Bearer '+k.token('shop')},timeout=12).json().get('units',[])
  except:return {'reply':'잠시 재고 확인이 어렵습니다.','state':'input_required'}
  def live(u):
@@ -70,7 +77,8 @@ def run(a,k):
  goods=u.get('kind')=='goods' or (u.get('kind') is None and u.get('expires_at') is None)
  if goods and market>0:
   lp=int(market)
-  if lp>=1000000:floor=-(-lp*50//100);initial=-(-lp*60//100)
+  if sku in GP:floor,initial=GP[sku]
+  elif lp>=1000000:floor=-(-lp*50//100);initial=-(-lp*60//100)
   else:floor=-(-lp*55//100);initial=-(-lp*62//100)
  elif not goods:
   floor=math.ceil((cost*1.10+210)/.99);initial=max(floor,math.ceil(market*.65) if market else floor)
