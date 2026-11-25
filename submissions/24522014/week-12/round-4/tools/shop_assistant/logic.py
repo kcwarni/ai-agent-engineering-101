@@ -14,10 +14,11 @@ def save_res(d):
  try:
   with open(RES,'w',encoding='utf-8') as f:json.dump(d,f,ensure_ascii=False)
  except Exception:pass
-WORDS=['계란','달걀','유정란','총각김치','김치','시금치','부추','쌀','햅쌀','생수','우유','사과','쌈채소','상추','채소','야채','프링글스','과자','스파게티','파스타','라면','두부','단팥빵','빵','콩나물','나물','가자미','고등어','커튼','소파','몽베스트']
+WORDS=['계란','달걀','유정란','총각김치','김치','시금치','부추','쌀','햅쌀','생수','우유','사과','쌈채소','상추','채소','야채','프링글스','과자','스파게티','파스타','라면','두부','단팥빵','빵','콩나물','나물','가자미','고등어','커튼','소파','몽베스트','고구마스틱']
 GP={'G00327e80':(150000,280000),'G000f6cda':(30000,55000)}
 def words_in(s):
- return [w for w in WORDS if w in s]
+ r=[w for w in WORDS if w in s]
+ return [w for w in r if not(w=='과자' and '고구마스틱' in s)]
 def name_key(w):
  m={'계란':'란','달걀':'란','유정란':'란','야채':'채소','상추':'쌈채소','쌈채소':'쌈채소','과자':'프링글스','스파게티':'스파게티','파스타':'스파게티','햅쌀':'쌀','몽베스트':'생수'}
  return m.get(w,w)
@@ -62,7 +63,7 @@ def run(a,k):
   n=str(u.get('name',''))
   if gu and '구' in n and not any(x in n for x in gu):return 0
   if want:return max([len(x) for x in want if x in n] or [0])
-  return max([len(x) for x in toks if x and x in n] or [0])
+  return max([len(x) for x in toks if len(x)>1 and x in n] or [0])
  fs=sorted(us,key=lambda u:(score(u)==0,-score(u),0 if u.get('expires_at') is not None else 1,float(u.get('expires_at') or 1e99)),reverse=False)
  u=fs[0] if fs and score(fs[0]) else None
  if not u:

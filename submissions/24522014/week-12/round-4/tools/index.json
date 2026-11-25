@@ -10,34 +10,34 @@
   "last": 1795530560
  },
  "read_demand": {
-  "uses": 30,
+  "uses": 31,
   "fails": 0,
-  "last": 1795533720
+  "last": 1795584000
  },
  "buy_stock": {
-  "uses": 140,
+  "uses": 151,
   "fails": 2,
-  "last": 1795579450
+  "last": 1795587644
  },
  "market_brief": {
-  "uses": 207,
+  "uses": 240,
   "fails": 0,
-  "last": 1795580099
+  "last": 1795588934
  },
  "shop_assistant": {
-  "uses": 283,
+  "uses": 325,
   "fails": 0,
-  "last": 1795579147
+  "last": 1795587967
  },
  "sales_ledger": {
-  "uses": 16,
+  "uses": 18,
   "fails": 0,
-  "last": 1795580068
+  "last": 1795588639
  },
  "publish_card": {
-  "uses": 36,
+  "uses": 46,
   "fails": 0,
-  "last": 1795578342
+  "last": 1795587650
  },
  "refresh_inventory_card": {
   "uses": 1,
@@ -45,9 +45,9 @@
   "last": 1795526997
  },
  "forum_post": {
-  "uses": 59,
+  "uses": 75,
   "fails": 0,
-  "last": 1795579733
+  "last": 1795588950
  },
  "read_old_tool": {
   "uses": 1,
@@ -55,18 +55,23 @@
   "last": 1795532922
  },
  "buy_plan": {
-  "uses": 41,
+  "uses": 48,
   "fails": 0,
-  "last": 1795579445
+  "last": 1795587633
  },
  "read_part": {
-  "uses": 28,
+  "uses": 33,
   "fails": 0,
-  "last": 1795579455
+  "last": 1795585768
  },
  "refund_once": {
-  "uses": 2,
-  "fails": 1,
-  "last": 1795580129
+  "uses": 5,
+  "fails": 2,
+  "last": 1795588922
+ },
+ "ledger_scan": {
+  "uses": 1,
+  "fails": 0,
+  "last": 1795588658
  }
 }

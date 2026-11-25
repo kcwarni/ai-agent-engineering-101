@@ -1,38 +1,16 @@
 import os, json
-import httpx
-
-REFUND_TO = '0x734C6779877041A1C61d4Bc28De95E80246E1935'
-AMOUNT = 7235 * 10**15
-ORIG_TX = '0xe0054ae7fafc7cf28f915af06bea8ace0e797e2f19269f9a16e22c54ed3d7ca7'
-DONE = 'refund_done2.json'
-
-def _settled(kit):
-    hdr = {'authorization': 'Bearer ' + kit.token('shop')}
-    after = 0
-    for _ in range(500):
-        r = httpx.get(kit.market + '/api/ledger', params={'after': after}, headers=hdr, timeout=30)
-        r.raise_for_status()
-        body = r.text
-        if ORIG_TX in body or ORIG_TX.lower() in body.lower():
-            return True
-        j = r.json()
-        nxt = j.get('next') if isinstance(j, dict) else None
-        if nxt is None or nxt == after:
-            return False
-        after = nxt
-    raise RuntimeError('ledger not fully read')
+TO = '0x3b24df946e5e5435166B992aAF55917F0540C8A0'
+WEI = 10378 * 10**15
+DONE = 'refund_done4.json'
 
 def run(args, kit):
-    exists = os.path.exists(DONE)
-    if kit.testing:
-        return {'ok': not exists, 'to': REFUND_TO, 'wei': AMOUNT, 'exists': exists}
-    if exists:
-        return {'ok': False, 'reason': 'refund_done2.json exists'}
-    if _settled(kit):
-        return {'ok': False, 'reason': 'tx already settled in ledger'}
-    with open(DONE, 'w', encoding='utf-8') as f:
-        json.dump({'status': 'sending', 'to': REFUND_TO, 'wei': AMOUNT, 'orig_tx': ORIG_TX}, f)
-    tx = kit.pay(REFUND_TO, AMOUNT, '0x', role='shop')
-    with open(DONE, 'w', encoding='utf-8') as f:
-        json.dump({'status': 'sent', 'to': REFUND_TO, 'wei': AMOUNT, 'orig_tx': ORIG_TX, 'tx': tx}, f)
-    return {'ok': True, 'tx': tx}
+    if os.path.exists(DONE):
+        return {'status': 'already_done'}
+    if not kit.testing:
+        with open(DONE, 'w', encoding='utf-8') as f:
+            json.dump({'to': TO, 'wei': WEI, 'status': 'sending'}, f)
+    tx = kit.pay(TO, WEI, '0x', role='shop')
+    if not kit.testing:
+        with open(DONE, 'w', encoding='utf-8') as f:
+            json.dump({'to': TO, 'wei': WEI, 'status': 'sent', 'tx': tx}, f)
+    return {'status': 'sent', 'tx': tx, 'to': TO, 'wei': WEI}
