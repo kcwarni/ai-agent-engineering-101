@@ -16,3 +16,10 @@ def test(run,kit):
     try:
         o=run({},kit); assert o['sales'][0]['sales_count']==1; assert o['sales'][0]['sale_price_median']==1200; assert o['sales'][0]['cost_median']==600; assert X.n==2
     finally: run.__globals__['httpx']=old
+    class E:
+        @staticmethod
+        def get(*a,**k): return R([])
+    run.__globals__['httpx']=E
+    try:
+        o=run({'after':5},kit); assert o['sales']==[]
+    finally: run.__globals__['httpx']=old

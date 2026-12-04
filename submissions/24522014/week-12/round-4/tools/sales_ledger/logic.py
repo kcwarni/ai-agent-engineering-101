@@ -17,7 +17,11 @@ def stamp(x):
 
 def run(args, kit):
     cutoff=time.time()-21600; after=args.get('after'); rows_all=[]
-    for _ in range(20):
+    if after is None:
+        try:
+            with open('review.json',encoding='utf-8') as f: after=int(json.load(f).get('start_seq') or 0) or None
+        except Exception: after=None
+    for _ in range(40):
         p={}
         if after is not None: p['after']=str(after)
         r=httpx.get(kit.market+'/api/ledger',params=p,timeout=20); r.raise_for_status(); o=r.json()
@@ -53,7 +57,7 @@ def run(args, kit):
             m=median(a['prices']); prices[sku]=m
             out.append({'sku':sku,'name':a['name'],'sales_count':a['sales'],'sale_price_median':m,'cost_median':median(a['costs'])})
     out.sort(key=lambda z:(-z['sales_count'],z['sku']))
-    if not getattr(kit,'testing',False):
+    if not getattr(kit,'testing',False) and prices:
         with open('sales_prices.json','w',encoding='utf-8') as f: json.dump(prices,f,ensure_ascii=False,separators=(',',':'))
         with open('sales_prices_at.json','w',encoding='utf-8') as f: json.dump({'at':time.time()},f,separators=(',',':'))
     return {'sales':out[:25]}

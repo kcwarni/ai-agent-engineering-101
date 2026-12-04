@@ -27,33 +27,42 @@ def run(args, kit):
         if u.get('kind')=='food' and float(u.get('expires_at',0))>now:
             have[u['sku']]=have.get(u['sku'],0)+1
     spent_here=rec.get('spent',0)
-    bought=[]; skipped=[]
+    bought=[]; skipped=[]; keys=set(); grades=[]
     for t in plan:
-        if len(bought)>=12: break
-        sku=t['sku']; need=min(3,int(t.get('target',0)))-have.get(sku,0)
+        if len({b['sku'] for b in bought})>=12: break
+        sku=t['sku']; need=min(5,int(t.get('target',0)))-have.get(sku,0)
         cap=min(30000,float(t.get('max_unit_cost',30000)))
         if need<=0: continue
         if time.time()>=closes-30: skipped.append({'sku':sku,'why':'window_closing'}); break
-        for _ in range(1):
+        got=0
+        for _ in range(need+2):
+            if got>=need: break
             if time.time()>=closes-30: skipped.append({'sku':sku,'why':'window_closing'}); break
-            r=httpx.post(kit.market+'/api/supply',headers=h,json={'sku':sku,'qty':need},timeout=30)
+            r=httpx.post(kit.market+'/api/supply',headers=h,json={'sku':sku,'qty':1},timeout=30)
             if r.status_code==429:
                 w=float(r.json().get('wait',10))+0.5
                 time.sleep(w)
                 if time.time()>=closes-30: skipped.append({'sku':sku,'why':'window_closing'}); break
-                r=httpx.post(kit.market+'/api/supply',headers=h,json={'sku':sku,'qty':need},timeout=30)
+                r=httpx.post(kit.market+'/api/supply',headers=h,json={'sku':sku,'qty':1},timeout=30)
             if r.status_code!=402: skipped.append({'sku':sku,'why':'status','status':r.status_code}); continue
             q=r.json(); quote=q.get('quote'); units=q.get('units') or []; total=q.get('total')
+            if units and isinstance(units[0],dict): keys|=set(units[0].keys()); grades+=[u.get('grade') for u in units if isinstance(u,dict)]
             try: totalv=float(total)
             except Exception: skipped.append({'sku':sku,'why':'total'}); continue
-            if not isinstance(quote,str) or not quote or len(units)!=need: skipped.append({'sku':sku,'why':'quote_or_units'}); continue
+            if not isinstance(quote,str) or not quote or len(units)!=1: skipped.append({'sku':sku,'why':'quote_or_units'}); continue
             if any(not isinstance(u,dict) or u.get('kind')!='food' for u in units): skipped.append({'sku':sku,'why':'non_food'}); continue
+            if any(str(u.get('grade'))=='C' for u in units): skipped.append({'sku':sku,'why':'grade_c'}); continue
             try: costs=[float(u['cost']) for u in units]; exps=[float(u['expires_at']) for u in units]
             except Exception: skipped.append({'sku':sku,'why':'fields'}); continue
-            if max(costs)>cap or min(exps)-now<12*3600: skipped.append({'sku':sku,'why':'cap_or_expiry','cost':max(costs)}); continue
+            G=_load('grade_prices.json',{}).get(sku,{}); Tn=_load('tuning.json',{}); pf=float((Tn.get('sku_factor') or {}).get(sku,Tn.get('price_factor',1)) or 1)
+            gm=[(float(G[str(u['grade'])])*pf*0.99-210)/1.12 for u in units if u.get('grade') is not None and str(u.get('grade')) in G]
+            ucap=min(30000.0,min(gm)) if gm and len(gm)==len(units) and min(exps)-now>=168*3600 else cap   # v10: graded, 7+ days left: cap by the grade's price (12% rule as in market_review)
+            if max(costs)>ucap or min(exps)-now<12*3600: skipped.append({'sku':sku,'why':'cap_or_expiry','cost':max(costs),'cap':int(ucap)}); continue
+            gc=[((float(G[str(u['grade'])])*pf*0.99-210)/1.05,float(u['cost']),str(u['grade'])) for u in units if u.get('grade') is not None and str(u.get('grade')) in G]
+            if any(c>m for m,c,_ in gc): skipped.append({'sku':sku,'why':'grade_cost','grades':[x[2] for x in gc],'cap':int(min(m for m,_,_ in gc))}); continue
             cost=sum(costs)
             if spent_here+totalv>100000: skipped.append({'sku':sku,'why':'restock_cap'}); break
-            if unsold+cost>400000: skipped.append({'sku':sku,'why':'unsold_cap'}); break
+            if unsold+cost>600000: skipped.append({'sku':sku,'why':'unsold_cap'}); break
             p=q.get('pay') or {}
             if not isinstance(p.get('to'),str): skipped.append({'sku':sku,'why':'no_pay_to'}); continue
             c=httpx.get(kit.market+'/api/chain',timeout=20)
@@ -78,8 +87,8 @@ def run(args, kit):
                 log[opens]=rec; _save(LOG,log)
                 return {'status':'stopped','detail':rec['stopped']}
             spent_here+=totalv; unsold+=cost
-            have[sku]=have.get(sku,0)+need
-            item={'sku':sku,'qty':need,'cost':cost,'tx':tx}
+            have[sku]=have.get(sku,0)+1; got+=1
+            item={'sku':sku,'qty':1,'cost':cost,'tx':tx,'grades':[u.get('grade') for u in units]}
             bought.append(item); rec.setdefault('bought',[]).append(item)
             rec['spent']=spent_here; log[opens]=rec; _save(LOG,log)
-    return {'status':'done','bought':bought,'skipped':skipped,'spent':spent_here}
+    return {'status':'done','bought':bought,'skipped':skipped,'spent':spent_here,'quote_unit_keys':sorted(keys),'quote_grades':grades}

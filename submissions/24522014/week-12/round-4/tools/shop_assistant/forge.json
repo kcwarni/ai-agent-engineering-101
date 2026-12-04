@@ -1,11 +1,12 @@
 {
  "tool": "shop_assistant",
- "version": 33,
- "forged_at": 1795601323,
+ "version": 63,
+ "forged_at": 1796350218,
  "kit": "v5.1",
+ "by": "owner via Claude Code (direct forge, owner permission 2026-12-01)",
  "sha256": {
-  "permission.yml": "79ff8c8a416b1a0f66e2b2f5f50a3777afaf8a5b20bf305a5f8d8ba49bfa9a35",
-  "logic.py": "ee6e67ff035eea797a58e31f923580e174710e80c33af4f67941884690b3f380",
-  "test.py": "83a35c2a5febea06612e1d90169268788bdf7db0d37be69ab18941be31c77e11"
+  "permission.yml": "88282efd3d838953c647f69fa9e826684e30c767835dab899099cd4f4b620d4a",
+  "logic.py": "21ac380ec6fd85dbd690918937636a7802cebe702a1aef7133a884b4f7eed950",
+  "test.py": "141fb32892b65059c62fbccf4299d2366cc1eb413e6407ea2a187ccef8ea7272"
  }
 }

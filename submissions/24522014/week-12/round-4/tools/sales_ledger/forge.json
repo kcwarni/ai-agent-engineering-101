@@ -1,11 +1,11 @@
 {
  "tool": "sales_ledger",
- "version": 6,
- "forged_at": 1795532738,
+ "version": 7,
+ "forged_at": 1795660701,
  "kit": "v5.1",
  "sha256": {
-  "permission.yml": "d8997dc023ffca6393e4310d3c68ce841fad4470435e04284a91cb479bcf99eb",
-  "logic.py": "23b0d7a67044c0db8b85fbf3dd6578f521677a78e5fb9625f1bf12624a148f67",
-  "test.py": "4d52fcba7c28bcfcb09480f26700baad4238462c56bd028e1d84a41916f6c8c5"
+  "permission.yml": "f60ad2b71ec756a425e8aaa63cc9444765100466f3eb953098d65de5095f754e",
+  "logic.py": "9eb1212bfb575b7870bf008534fbf5370aeeae67db545af894d6151de79971e4",
+  "test.py": "9bd30de899955d583fe7d973f0cb5b51d83e63a3c7f8eb70003883546aacfc24"
  }
 }

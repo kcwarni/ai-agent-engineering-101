@@ -5,54 +5,54 @@
   "last": 1795529223
  },
  "market_snapshot": {
-  "uses": 36,
+  "uses": 55,
   "fails": 0,
-  "last": 1795530560
+  "last": 1796116539
  },
  "read_demand": {
-  "uses": 31,
+  "uses": 36,
   "fails": 0,
-  "last": 1795584000
+  "last": 1796091448
  },
  "buy_stock": {
-  "uses": 161,
-  "fails": 2,
-  "last": 1795591483
+  "uses": 166,
+  "fails": 3,
+  "last": 1795813401
  },
  "market_brief": {
-  "uses": 300,
-  "fails": 0,
-  "last": 1795601122
+  "uses": 2409,
+  "fails": 2,
+  "last": 1796350124
  },
  "shop_assistant": {
-  "uses": 396,
+  "uses": 1472,
   "fails": 0,
-  "last": 1795601034
+  "last": 1796350214
  },
  "sales_ledger": {
-  "uses": 20,
+  "uses": 141,
   "fails": 0,
-  "last": 1795590885
+  "last": 1796345467
  },
  "publish_card": {
-  "uses": 58,
+  "uses": 323,
   "fails": 0,
-  "last": 1795601144
+  "last": 1796348768
  },
  "refresh_inventory_card": {
-  "uses": 1,
+  "uses": 4,
   "fails": 0,
-  "last": 1795526997
+  "last": 1796091460
  },
  "forum_post": {
-  "uses": 105,
-  "fails": 0,
-  "last": 1795601128
+  "uses": 1844,
+  "fails": 1,
+  "last": 1796350143
  },
  "read_old_tool": {
-  "uses": 1,
+  "uses": 2,
   "fails": 0,
-  "last": 1795532922
+  "last": 1795616973
  },
  "buy_plan": {
   "uses": 49,
@@ -60,9 +60,9 @@
   "last": 1795589049
  },
  "read_part": {
-  "uses": 72,
+  "uses": 256,
   "fails": 0,
-  "last": 1795601211
+  "last": 1795937082
  },
  "refund_once": {
   "uses": 5,
@@ -75,18 +75,53 @@
   "last": 1795588658
  },
  "market_review": {
-  "uses": 4,
+  "uses": 228,
   "fails": 0,
-  "last": 1795594057
+  "last": 1796347992
  },
  "restock_batch": {
-  "uses": 9,
-  "fails": 0,
-  "last": 1795601002
+  "uses": 765,
+  "fails": 1,
+  "last": 1796349780
  },
  "improve_log": {
-  "uses": 5,
+  "uses": 201,
   "fails": 0,
-  "last": 1795594183
+  "last": 1796348039
+ },
+ "forum_watch": {
+  "uses": 1399,
+  "fails": 1,
+  "last": 1796345449
+ },
+ "unit_check": {
+  "uses": 45,
+  "fails": 0,
+  "last": 1796273436
+ },
+ "our_sales": {
+  "uses": 1781,
+  "fails": 1,
+  "last": 1796350131
+ },
+ "read_draft": {
+  "uses": 82,
+  "fails": 0,
+  "last": 1796117037
+ },
+ "market_intel": {
+  "uses": 196,
+  "fails": 0,
+  "last": 1796348000
+ },
+ "market_voice": {
+  "uses": 177,
+  "fails": 0,
+  "last": 1796348016
+ },
+ "trial_goods": {
+  "uses": 126,
+  "fails": 0,
+  "last": 1796349748
  }
 }

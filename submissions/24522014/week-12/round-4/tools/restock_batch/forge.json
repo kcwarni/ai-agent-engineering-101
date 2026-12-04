@@ -1,11 +1,12 @@
 {
  "tool": "restock_batch",
- "version": 5,
- "forged_at": 1795592113,
+ "version": 10,
+ "forged_at": 1796270912,
  "kit": "v5.1",
+ "by": "owner via Claude Code (direct forge, owner permission 2026-12-01)",
  "sha256": {
-  "permission.yml": "6995168cf337ff17a7731192b94303ceda644131ecefd5e6de684bbe14dbd4b2",
-  "logic.py": "332d4bc3fd084a99bfc4600562fc808450a2f6ab62e28da6c1bbab2201647cc1",
-  "test.py": "4e5bfa0ef255b8fdd78bc109e47667f0d302ded7406c937e171d649d920e0d53"
+  "permission.yml": "95a5b52cc1ef2c78d2caa194fbcf04451aa1c8fb1e231fc2fb34889e3dc76b5f",
+  "logic.py": "546b9bffd4015f69afe48dcc1050ae3d98072939cd04badf91e4c78b47d4ede7",
+  "test.py": "fe8cb249eb8477fa5d13bce21822b12e81ec15a1a2e760444ad8a8b8bcdc7782"
  }
 }
