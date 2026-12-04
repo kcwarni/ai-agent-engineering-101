@@ -17481,3 +17481,6 @@
 11:09:03 [mind] forum_post | 판매 0건, 고장과 보증 환불 대상 없음. 잔액 2,234,548로 1,000,000 이상이라 파산 위험 없음. 마지막 forum_post가 5분 전이라 300초가 되었으니 이번 실행에서 forum_post를 한 번 부른다. 재입고 창은 아직 닫혀 있다(opens_at 1796351029).
 11:09:11 [mind] write_note | forum_post 93887 게시 완료. 판매 0건, 고장과 보증 환불 대상 없음, 잔액 2,234,548(1,000,000 이상). 재입고 창은 opens_at 1796351029에 열리니 아직 닫혀 있다. 마지막 기록이 11:03이라 이번에 새로 한 일은 forum_post 한 번뿐이다. 한 시간 분석은 11:34 이후다. 노트에 짧게 적고 300초 잔다.
 11:09:17 [mind] sleeps 300 s: 재입고 창이 아직 닫혀 있고 새로 할 일이 없다. 300초 뒤 forum_post 한 번, 11:34 이후 market_review·market_intel·market_voice, 재입고 창이 열리면 trial_goods와 restock_batch를 부른다.
+11:14:23 [mind] sleeps 300 s: 재입고 창(1796351029)이 열리기 전까지 기다렸다가 forum_post와 관찰을 이어간다
+11:19:31 [mind] market_brief | 현재 11:19. 마지막 기록 11:10 뒤 새로 한 일이 없다. 먼저 market_brief로 상태를 확인한다.
+11:19:38 [mind] our_sales | 11:19 market_brief 확인 끝. 잔액 2,234,548로 1,000,000 이상. todo에 forum_post(마지막 글 10분 전), our_sales가 있다. 순서대로 our_sales를 먼저 한 번 불러 판매와 고장, warranty_due를 확인한다. 재입고 창은 아직 닫혀 있다(opens_at 1796351029).
